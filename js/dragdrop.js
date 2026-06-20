@@ -1,6 +1,9 @@
 import { state, setState } from './state.js';
 import { renderBoard } from './render.js';
 
+// Counter per column to handle dragenter/dragleave flicker on nested elements
+const dragEnterCounters = new Map();
+
 export function initDragDrop() {
   document.addEventListener('dragstart', onDragStart);
   document.addEventListener('dragover', onDragOver);
@@ -43,6 +46,9 @@ function onDragEnter(event) {
   const columnEl = getColumnEl(event.target);
   if (!columnEl) return;
   event.preventDefault();
+
+  const id = columnEl.dataset.columnId;
+  dragEnterCounters.set(id, (dragEnterCounters.get(id) ?? 0) + 1);
   columnEl.classList.add('drag-over');
 }
 
@@ -50,11 +56,14 @@ function onDragLeave(event) {
   const columnEl = getColumnEl(event.target);
   if (!columnEl) return;
 
-  // Only remove drag-over when actually leaving the column (not moving into a child)
-  const relatedTarget = event.relatedTarget;
-  if (relatedTarget && columnEl.contains(relatedTarget)) return;
+  const id = columnEl.dataset.columnId;
+  const count = (dragEnterCounters.get(id) ?? 1) - 1;
+  dragEnterCounters.set(id, count);
 
-  columnEl.classList.remove('drag-over');
+  if (count <= 0) {
+    dragEnterCounters.delete(id);
+    columnEl.classList.remove('drag-over');
+  }
 }
 
 function onDrop(event) {
@@ -63,6 +72,9 @@ function onDrop(event) {
   const targetColumnEl = getColumnEl(event.target);
   if (!targetColumnEl) return;
 
+  // Clean up counter and highlight for this column
+  const targetId = targetColumnEl.dataset.columnId;
+  dragEnterCounters.delete(targetId);
   targetColumnEl.classList.remove('drag-over');
 
   const { draggedCardId, dragSourceColumnId } = state;
@@ -97,7 +109,8 @@ function onDragEnd(event) {
     cardEl.classList.remove('dragging');
   }
 
-  // Remove all drag-over highlights (cleanup on cancel/escape)
+  // Reset counters and remove all drag-over highlights
+  dragEnterCounters.clear();
   document.querySelectorAll('.drag-over').forEach((el) => {
     el.classList.remove('drag-over');
   });
