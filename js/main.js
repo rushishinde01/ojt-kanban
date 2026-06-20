@@ -4,10 +4,14 @@ import { loadBoard } from './storage.js';
 import { initDragDrop } from './dragdrop.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Load persisted state
+  // 1. Load persisted state — reset any in-flight drag state from previous session
   const saved = loadBoard();
-  if (saved) {
-    setState(saved);
+  if (saved && Array.isArray(saved.columns)) {
+    setState({
+      ...saved,
+      draggedCardId: null,
+      dragSourceColumnId: null,
+    });
   }
 
   // 2. Render initial board
