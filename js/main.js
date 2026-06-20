@@ -1,5 +1,5 @@
 import { state, setState } from './state.js';
-import { renderBoard, renderAddForm } from './render.js';
+import { renderBoard, renderAddForm, renderEditForm } from './render.js';
 import { loadBoard } from './storage.js';
 import { initDragDrop } from './dragdrop.js';
 
@@ -42,6 +42,15 @@ function onDocumentClick(event) {
       break;
     case 'delete':
       handleDeleteCard(cardId, columnId);
+      break;
+    case 'edit':
+      handleShowEditForm(cardId, columnId);
+      break;
+    case 'save-edit':
+      handleSaveEdit(cardId, columnId);
+      break;
+    case 'cancel-edit':
+      renderBoard();
       break;
   }
 }
@@ -98,6 +107,52 @@ function handleDeleteCard(cardId, columnId) {
   const updatedColumns = state.columns.map((col) => {
     if (col.id !== columnId) return col;
     return { ...col, cards: col.cards.filter((c) => c.id !== cardId) };
+  });
+
+  setState({ columns: updatedColumns });
+  renderBoard();
+}
+
+// ─── Edit card ────────────────────────────────────────────────────────────────
+
+function handleShowEditForm(cardId, columnId) {
+  const col = state.columns.find((c) => c.id === columnId);
+  if (!col) return;
+  const card = col.cards.find((c) => c.id === cardId);
+  if (!card) return;
+  renderEditForm(card, columnId);
+}
+
+function handleSaveEdit(cardId, columnId) {
+  const titleInput = document.getElementById(`edit-title-${cardId}`);
+  const descTextarea = document.getElementById(`edit-desc-${cardId}`);
+  const errorEl = document.getElementById(`edit-title-error-${cardId}`);
+
+  if (!titleInput) return;
+
+  const title = titleInput.value.trim();
+
+  if (!title) {
+    errorEl.classList.add('visible');
+    titleInput.focus();
+    return;
+  }
+
+  errorEl.classList.remove('visible');
+
+  const updatedColumns = state.columns.map((col) => {
+    if (col.id !== columnId) return col;
+    return {
+      ...col,
+      cards: col.cards.map((c) => {
+        if (c.id !== cardId) return c;
+        return {
+          ...c,
+          title,
+          description: descTextarea ? descTextarea.value.trim() : c.description,
+        };
+      }),
+    };
   });
 
   setState({ columns: updatedColumns });
