@@ -1,0 +1,414 @@
+/* =========================================================
+   Design tokens
+   ========================================================= */
+:root {
+  --color-accent: #534AB7;
+  --color-accent-light: #f0effd;
+  --color-accent-hover: #443ca0;
+
+  --color-column-bg: #f4f4f6;
+  --color-card-bg: #ffffff;
+  --color-card-border: #e5e7eb;
+  --color-card-shadow: rgba(0, 0, 0, 0.06);
+
+  --color-body-bg: #eceef2;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-input-border: #d1d5db;
+  --color-input-focus: #534AB7;
+  --color-error: #dc2626;
+
+  --radius-card: 8px;
+  --radius-column: 12px;
+  --radius-btn: 6px;
+
+  --shadow-card: 0 1px 3px var(--color-card-shadow);
+
+  --font-family: system-ui, -apple-system, sans-serif;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+}
+
+/* =========================================================
+   Reset & base
+   ========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-body-bg);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================================================
+   App header
+   ========================================================= */
+.app-header {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  padding: var(--space-4) var(--space-6);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+.app-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* =========================================================
+   Board layout
+   ========================================================= */
+.board {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  align-items: flex-start;
+  flex: 1;
+  overflow-x: auto;
+}
+
+/* =========================================================
+   Column
+   ========================================================= */
+.column {
+  background-color: var(--color-column-bg);
+  border-radius: var(--radius-column);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 260px;
+  max-width: 360px;
+  overflow: hidden;
+}
+
+.column-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.column-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.column-count {
+  background-color: var(--color-card-border);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-2);
+}
+
+/* =========================================================
+   Card list (scrollable)
+   ========================================================= */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-2);
+  flex: 1;
+  overflow-y: auto;
+  max-height: calc(100vh - 220px);
+}
+
+/* =========================================================
+   Card
+   ========================================================= */
+.card {
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3) var(--space-3);
+  cursor: grab;
+  position: relative;
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.card.dragging {
+  opacity: 0.45;
+}
+
+.card-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  word-break: break-word;
+  padding-right: var(--space-5);
+}
+
+.card-description {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: var(--space-1);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.card-actions {
+  display: flex;
+  gap: var(--space-1);
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.card:hover .card-actions,
+.card:focus-within .card-actions {
+  opacity: 1;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-1);
+  border-radius: var(--radius-btn);
+  color: var(--color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  font-size: 0.85rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-icon:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-card-border);
+}
+
+.btn-icon.btn-delete:hover {
+  color: var(--color-danger);
+  background-color: #fee2e2;
+}
+
+/* =========================================================
+   Column footer — Add card button
+   ========================================================= */
+.column-footer {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.btn-add-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+  font-family: var(--font-family);
+  padding: var(--space-2) var(--space-1);
+  border-radius: var(--radius-btn);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-add-card:hover {
+  color: var(--color-accent);
+  background-color: var(--color-accent-light);
+}
+
+.btn-add-card-icon {
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* =========================================================
+   Inline form (add / edit card)
+   ========================================================= */
+.card-form {
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-field label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.form-input,
+.form-textarea {
+  font-family: var(--font-family);
+  font-size: 0.875rem;
+  color: var(--color-text-primary);
+  background-color: var(--color-card-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-btn);
+  padding: var(--space-2) var(--space-3);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  resize: none;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.15);
+}
+
+.form-textarea {
+  min-height: 64px;
+}
+
+.form-error {
+  font-size: 0.75rem;
+  color: var(--color-error);
+  display: none;
+}
+
+.form-error.visible {
+  display: block;
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.btn-primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-btn);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-btn);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-column-bg);
+  border-color: var(--color-text-muted);
+}
+
+/* =========================================================
+   Drag-over highlight
+   ========================================================= */
+.drag-over {
+  border-left: 3px solid var(--color-accent);
+  background-color: var(--color-accent-light);
+}
+
+/* =========================================================
+   Responsive — 320px (mobile): single column
+   ========================================================= */
+@media (max-width: 767px) {
+  .board {
+    flex-direction: column;
+    padding: var(--space-4);
+    gap: var(--space-4);
+    overflow-x: visible;
+  }
+
+  .column {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .card-list {
+    max-height: none;
+  }
+}
+
+/* =========================================================
+   Responsive — 768px (tablet): three columns, compact
+   ========================================================= */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .board {
+    padding: var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .column {
+    min-width: 200px;
+  }
+}
+
+/* =========================================================
+   Responsive — 1280px+ (desktop): full comfortable spacing
+   ========================================================= */
+@media (min-width: 1280px) {
+  .board {
+    padding: var(--space-6) 40px;
+    gap: var(--space-6);
+  }
+
+  .column {
+    min-width: 280px;
+    max-width: 400px;
+  }
+}
