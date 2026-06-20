@@ -28,6 +28,7 @@ function onDocumentClick(event) {
 
   const action = actionEl.dataset.action;
   const columnId = actionEl.dataset.columnId;
+  const cardId = actionEl.dataset.cardId;
 
   switch (action) {
     case 'add-card':
@@ -38,6 +39,9 @@ function onDocumentClick(event) {
       break;
     case 'cancel-add':
       renderBoard();
+      break;
+    case 'delete':
+      handleDeleteCard(cardId, columnId);
       break;
   }
 }
@@ -82,6 +86,18 @@ function handleSaveAdd(columnId) {
   const updatedColumns = state.columns.map((col) => {
     if (col.id !== columnId) return col;
     return { ...col, cards: [...col.cards, newCard] };
+  });
+
+  setState({ columns: updatedColumns });
+  renderBoard();
+}
+
+// ─── Delete card ──────────────────────────────────────────────────────────────
+
+function handleDeleteCard(cardId, columnId) {
+  const updatedColumns = state.columns.map((col) => {
+    if (col.id !== columnId) return col;
+    return { ...col, cards: col.cards.filter((c) => c.id !== cardId) };
   });
 
   setState({ columns: updatedColumns });
